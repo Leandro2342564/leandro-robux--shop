@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leandro - Robux Shop</title>
+<style>
+body { font-family: Arial, sans-serif; margin:0; background:#f4f6f8; color:#222; }
+header { background:#111827; color:#fff; padding:24px; text-align:center; }
+main { max-width:960px; margin:24px auto; padding:16px; }
+.card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 10px 20px rgba(0,0,0,.08); margin-bottom:16px; }
+h2,h3 { margin-top:0; }
+button { background:#2563eb; color:#fff; border:none; border-radius:8px; padding:10px; cursor:pointer; margin-top:12px; width:100%; }
+button:hover { background:#1d4ed8; }
+.note { font-size:14px; color:#6b7280; }
+.warning { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:10px; border-radius:8px; margin-bottom:16px; text-align:center; font-weight:bold; }
+footer { text-align:center; padding:16px; color:#6b7280; }
+.badge { display:inline-block; background:#fde68a; color:#92400e; padding:2px 6px; border-radius:999px; font-size:12px; margin-left:6px; }
+
+/* Warenkorb Button */
+#cart-toggle { position:fixed; top:20px; left:20px; background:#2563eb; color:#fff; padding:12px 16px; border-radius:50px; cursor:pointer; z-index:1000; box-shadow:0 4px 10px rgba(0,0,0,.2); }
+#cart-panel { position:fixed; top:60px; left:20px; width:300px; max-height:400px; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,.15); display:none; flex-direction:column; overflow:auto; z-index:1000; padding:10px; }
+#cart-panel h3 { margin-top:0; text-align:center; }
+.cart-item { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #e5e7eb; }
+.cart-total { font-weight:bold; margin-top:10px; text-align:right; }
+
+/* Popup */
+#popup { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); display:none; justify-content:center; align-items:center; z-index:2000; }
+#popup-content { background:#fff; padding:20px; border-radius:12px; width:300px; text-align:center; box-shadow:0 10px 20px rgba(0,0,0,.3); }
+#popup-content button { margin-top:12px; }
+
+/* Live Chat */
+#chat-panel { position:fixed; bottom:20px; right:20px; width:350px; max-height:500px; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,.15); display:none; flex-direction:column; overflow:hidden; z-index:3000; }
+#chat-header { background:#2563eb; color:#fff; padding:10px; text-align:center; }
+#chat-messages { flex:1; padding:10px; overflow-y:auto; background:#f9fafb; }
+.chat-message { margin-bottom:8px; }
+.chat-message.visitor span { background:#e5e7eb; color:#111827; padding:6px 10px; border-radius:12px; display:inline-block; }
+.chat-message.admin span { background:#2563eb; color:#fff; padding:6px 10px; border-radius:12px; display:inline-block; }
+#chat-input { display:flex; padding:10px; background:#f3f4f6; gap:6px; }
+#chat-input input { flex:1; border-radius:8px; border:1px solid #d1d5db; padding:6px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Leandro</h1>
+<h2>Robux kaufen</h2>
+</header>
+
+<main>
+<div class="warning">⚠ Achtung: Bei den Robux wird eine Gebühr von 30% abgezogen!</div>
+
+<div class="card">
+<h2 style="text-align:center;">Pakete</h2>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:16px;">
+  <div style="border:1px solid #e5e7eb; border-radius:16px; padding:20px; text-align:center;">
+    <h3>700 Robux</h3>
+    <p style="font-size:24px; font-weight:bold;">5 $</p>
+    <button onclick="showPopup('700 Robux',5)">Kaufen</button>
+  </div>
+  <div style="border:2px solid #2563eb; border-radius:16px; padding:20px; text-align:center; box-shadow:0 10px 20px rgba(37,99,235,.15);">
+    <h3>1500 Robux</h3>
+    <p style="font-size:24px; font-weight:bold;">10 $</p>
+    <p class="note">⭐ Beliebt</p>
+    <button onclick="showPopup('1500 Robux',10)">Kaufen</button>
+  </div>
+  <div style="border:1px solid #e5e7eb; border-radius:16px; padding:20px; text-align:center;">
+    <h3>3000 Robux</h3>
+    <p style="font-size:24px; font-weight:bold;">15 $</p>
+    <button onclick="showPopup('3000 Robux',15)">Kaufen</button>
+  </div>
+  <div style="border:1px solid #e5e7eb; border-radius:16px; padding:20px; text-align:center;">
+    <h3>4000 Robux</h3>
+    <p style="font-size:24px; font-weight:bold;">20 $</p>
+    <button onclick="showPopup('4000 Robux',20)">Kaufen</button>
+  </div>
+</div>
+<div style="text-align:center; margin-top:16px;"><button onclick="openChat()">Zur Kasse / Chat starten</button></div>
+</div>
+</main>
+
+<!-- Warenkorb Button & Panel -->
+<div id="cart-toggle" onclick="toggleCart()">Warenkorb 🛒<span id="cart-count" class="badge" style="display:none;">0</span></div>
+<div id="cart-panel">
+<h3>Warenkorb</h3>
+<div id="cart-items"></div>
+<div class="cart-total" id="cart-total">Gesamt: 0 $</div>
+</div>
+
+<!-- Popup -->
+<div id="popup">
+  <div id="popup-content">
+    <h3 id="popup-title"></h3>
+    <p id="popup-price"></p>
+    <button onclick="confirmPopup()">In Warenkorb</button>
+    <button onclick="closePopup()">Abbrechen</button>
+  </div>
+</div>
+
+<!-- Live Chat -->
+<div id="chat-panel">
+  <div id="chat-header">Privater Chat</div>
+  <div id="chat-messages"></div>
+  <div id="chat-input">
+    <input type="text" id="chat-text" placeholder="Nachricht schreiben…" />
+    <button onclick="sendAdminMessage()">Senden</button>
+  </div>
+</div>
+
+<footer>
+© 2026 Leandro
+</footer>
+
+<script>
+let cart = [];
+let selectedPackage = {name:'', price:0};
+
+function toggleCart(){
+  const panel = document.getElementById('cart-panel');
+  panel.style.display = (panel.style.display==='flex') ? 'none' : 'flex';
+}
+
+function addToCart(name, price){
+  cart.push({name, price});
+  updateCart();
+}
+
+function removeFromCart(index){
+  cart.splice(index,1);
+  updateCart();
+}
+
+function updateCart(){
+  const itemsDiv = document.getElementById('cart-items');
+  itemsDiv.innerHTML='';
+  let total =0;
+  cart.forEach((item,index)=>{
+    total+=item.price;
+    const div = document.createElement('div');
+    div.classList.add('cart-item');
+    div.innerHTML = `<span>${item.name}</span> <span>${item.price} $ <button onclick='removeFromCart(${index})'>✖</button></span>`;
+    itemsDiv.appendChild(div);
+  });
+  document.getElementById('cart-total').innerText=`Gesamt: ${total} $`;
+
+  const countSpan = document.getElementById('cart-count');
+  if(cart.length>0){
+    countSpan.style.display='inline-block';
+    countSpan.innerText = cart.length;
+  } else {
+    countSpan.style.display='none';
+  }
+}
+
+// Popup-Funktionen
+function showPopup(name, price){
+  selectedPackage = {name, price};
+  document.getElementById('popup-title').innerText = name;
+  document.getElementById('popup-price').innerText = price + ' $';
+  document.getElementById('popup').style.display='flex';
+}
+
+function closePopup(){
+  document.getElementById('popup').style.display='none';
+}
+
+function confirmPopup(){
+  addToCart(selectedPackage.name, selectedPackage.price);
+  closePopup();
+}
+
+// Chat-Funktionen
+const chatPanel = document.getElementById('chat-panel');
+const chatMessages = document.getElementById('chat-messages');
+const chatText = document.getElementById('chat-text');
+
+function openChat(){
+  chatPanel.style.display='flex';
+  const msg = document.createElement('div');
+  msg.classList.add('chat-message','visitor');
+  msg.innerHTML = `<span>Hat den Kaufprozess gestartet.</span>`;
+  chatMessages.appendChild(msg);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function sendAdminMessage(){
+  const text = chatText.value.trim();
+  if(!text) return;
+  const div = document.createElement('div');
+  div.classList.add('chat-message','admin');
+  div.innerHTML = `<span>${text}</span>`;
+  chatMessages.appendChild(div);
+  chatText.value = '';
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+chatText.addEventListener('keypress', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); sendAdminMessage(); }
+});
+</script>
+
+</body>
+</html>
